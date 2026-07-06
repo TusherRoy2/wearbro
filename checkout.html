@@ -144,7 +144,7 @@
                     <span>Subtotal:</span>
                     <span id="subtotal-display">৳0</span>
                   </div>
-                  <div class="flex justify-between text-gray-700">
+                  <div class="flex-col justify-between text-gray-700">
                     <span>Delivery Charge:</span>
                     <span id="shipping-display">৳100</span>
                   </div>
@@ -169,132 +169,212 @@
     </div>
 
     <script>
-      const scriptURL =
-        "https://script.google.com/macros/s/AKfycbz7fgOkhnZ99dJgFaiJu7i70pP1LokCNstGOwSV29DD4yxQGS1RsSxhjJi15idrJrx4/exec"; // আপনার Google Apps Script URL এটিই থাকবে
+  const scriptURL =
+    "https://script.google.com/macros/s/AKfycbz7fgOkhnZ99dJgFaiJu7i70pP1LokCNstGOwSV29DD4yxQGS1RsSxhjJi15idrJrx4/exec"; // আপনার Google Apps Script URL এটিই থাকবে
 
-      const SHIPPING_COST = 100; // আপনার ডেলিভারি চার্জ
+  const SHIPPING_COST = 100; // আপনার ডেলিভারি চার্জ
 
-      // ✅ ফাংশন ১: কার্ট সামারি ডিসপ্লে করা
-      function displayCartSummary() {
-        const cart = JSON.parse(localStorage.getItem("cart")) || [];
-        const productListContainer = document.getElementById(
-          "product-list-container"
-        );
+  // ✅ ফাংশন ১: কার্ট সামারি ডিসপ্লে করা
+  function displayCartSummary() {
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const productListContainer = document.getElementById(
+      "product-list-container"
+    );
 
-        if (!productListContainer) return;
-        productListContainer.innerHTML = ""; // পূর্বের কন্টেন্ট মুছে ফেলা
+    if (!productListContainer) return;
+    productListContainer.innerHTML = ""; // পূর্বের কন্টেন্ট মুছে ফেলা
 
-        let subtotal = 0;
+    let subtotal = 0;
 
-        if (cart.length === 0) {
-          productListContainer.innerHTML =
-            '<p class="text-red-500 font-medium">Your cart is empty!</p>';
-          subtotal = 0;
-        } else {
-          cart.forEach((item) => {
-            const itemTotal = item.price * (item.quantity || 1);
-            subtotal += itemTotal;
+    if (cart.length === 0) {
+      productListContainer.innerHTML =
+        '<p class="text-red-500 font-medium">Your cart is empty!</p>';
+      subtotal = 0;
+    } else {
+      cart.forEach((item) => {
+        const itemTotal = item.price * (item.quantity || 1);
+        subtotal += itemTotal;
 
-            const itemHtml = `
-                      <div class="flex justify-between items-center py-2 border-b">
-                          <span class="text-gray-700 font-medium">
-                              ${item.name} (x${item.quantity || 1})
-                          </span>
-                          <span class="font-semibold text-gray-800">৳${itemTotal.toLocaleString(
-                            "en-IN"
-                          )}</span>
-                      </div>
-                  `;
-            productListContainer.innerHTML += itemHtml;
-          });
+        const itemHtml = `
+          <div class="flex justify-between items-center py-3 border-b">
+            <div class="flex items-center gap-3">
+              ${
+                item.image
+                  ? `<img src="${item.image}" alt="${item.name}" style="width:50px;height:50px;border-radius:8px;object-fit:cover;">`
+                  : ""
+              }
+              <div>
+                <div class="text-gray-700 font-medium">${item.name}</div>
+                <div class="text-sm text-gray-500">Qty: ${
+                  item.quantity || 1
+                }</div>
+              </div>
+            </div>
+            <span class="font-semibold text-gray-800">৳${itemTotal.toLocaleString(
+              "en-IN"
+            )}</span>
+          </div>
+        `;
+
+        productListContainer.innerHTML += itemHtml;
+      });
+    }
+
+    const totalPayable = subtotal + SHIPPING_COST;
+
+    // ডিসপ্লে আপডেট করা
+    document.getElementById(
+      "subtotal-display"
+    ).textContent = `৳${subtotal.toLocaleString("en-IN")}`;
+
+    document.getElementById(
+      "shipping-display"
+    ).textContent = `৳${SHIPPING_COST}`;
+
+    document.getElementById(
+      "total-display"
+    ).textContent = `৳${totalPayable.toLocaleString("en-IN")}`;
+
+    // Delivery note যোগ করা (একবারই)
+    const shippingDisplay = document.getElementById("shipping-display");
+
+    if (
+      shippingDisplay &&
+      !document.getElementById("delivery-note")
+    ) {
+      const note = document.createElement("div");
+      note.id = "delivery-note";
+      note.style.color = "red";
+      note.style.fontSize = "12px";
+      note.style.marginTop = "4px";
+      note.innerHTML =
+        "N.B: Delivery charges may vary depending on location.";
+
+      shippingDisplay.parentNode.insertBefore(
+        note,
+        shippingDisplay.nextSibling
+      );
+    }
+  }
+
+  // ✅ ফাংশন ২: অর্ডার সাবমিট করা
+  document
+    .getElementById("checkoutForm")
+    .addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const submitButton = e.target.querySelector('button[type="submit"]');
+      const originalButtonText = submitButton.textContent;
+
+      // ==========================
+      // Bangladesh Phone Validation
+      // ==========================
+      const phoneField =
+        e.target.querySelector('input[name="phone"]') ||
+        e.target.querySelector("#phone") ||
+        e.target.querySelector('input[type="tel"]');
+
+      if (phoneField) {
+        phoneField.value = phoneField.value.trim();
+
+        const phoneRegex = /^01[3-9]\d{8}$/;
+
+        if (!phoneRegex.test(phoneField.value)) {
+          alert(
+            "Please enter a valid Bangladeshi mobile number.\nExample: 01712345678"
+          );
+          phoneField.focus();
+          return;
         }
-
-        const totalPayable = subtotal + SHIPPING_COST;
-
-        // ডিসপ্লে আপডেট করা
-        document.getElementById(
-          "subtotal-display"
-        ).textContent = `৳${subtotal.toLocaleString("en-IN")}`;
-        document.getElementById(
-          "shipping-display"
-        ).textContent = `৳${SHIPPING_COST}`;
-        document.getElementById(
-          "total-display"
-        ).textContent = `৳${totalPayable.toLocaleString("en-IN")}`;
       }
 
-      // ✅ ফাংশন ২: অর্ডার সাবমিট করা
-      document
-        .getElementById("checkoutForm")
-        .addEventListener("submit", async (e) => {
-          // async যোগ করা হয়েছে
-          e.preventDefault();
+      // ==========================
+      // Full Address Validation
+      // ==========================
+      const addressField =
+        e.target.querySelector('textarea[name="address"]') ||
+        e.target.querySelector('input[name="address"]') ||
+        e.target.querySelector("#address");
 
-          const submitButton = e.target.querySelector('button[type="submit"]');
-          const originalButtonText = submitButton.textContent;
+      if (addressField) {
+        addressField.value = addressField.value.trim();
 
-          // লোডিং স্টেট সেট করা
-          submitButton.textContent = "Processing... ⏳";
-          submitButton.disabled = true;
+        if (addressField.value.length < 15) {
+          alert(
+            "Please enter your complete address (House, Road, Area, District)."
+          );
+          addressField.focus();
+          return;
+        }
+      }
 
-          try {
-            // LocalStorage থেকে কার্ট ডেটা নেওয়া
-            const cart = JSON.parse(localStorage.getItem("cart")) || [];
-            if (cart.length === 0) {
-              alert(
-                "Your cart is empty. Please add products before placing an order."
-              );
-              submitButton.textContent = originalButtonText;
-              submitButton.disabled = false;
-              return;
-            }
+      // লোডিং স্টেট সেট করা
+      submitButton.textContent = "Processing... ⏳";
+      submitButton.disabled = true;
 
-            // পণ্যের নাম এবং মোট মূল্য গণনা করা (Google Sheet-এর জন্য)
-            const productNames = cart
-              .map((item) => `${item.name} (Qty: ${item.quantity || 1})`)
-              .join(", ");
-            const totalPrice = cart.reduce(
-              (sum, item) => sum + item.price * (item.quantity || 1),
-              0
-            );
-            const totalPayableWithShipping = totalPrice + SHIPPING_COST; // ডেলিভারি চার্জ যোগ করা হয়েছে
+      try {
+        // LocalStorage থেকে কার্ট ডেটা নেওয়া
+        const cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-            // ফর্ম ডেটা তৈরি করা
-            const formData = new FormData(e.target);
-            formData.append("products", productNames);
-            formData.append("subtotal", totalPrice); // Subtotal পাঠানো হলো
-            formData.append("shipping", SHIPPING_COST); // Shipping cost পাঠানো হলো
-            formData.append("total", totalPayableWithShipping); // মোট মূল্য পাঠানো হলো
-            formData.append("dateTime", new Date().toLocaleString()); // সময় যোগ করা
+        if (cart.length === 0) {
+          alert(
+            "Your cart is empty. Please add products before placing an order."
+          );
 
-            // Google Sheet এ পাঠানো
-            const response = await fetch(scriptURL, {
-              method: "POST",
-              body: formData,
-              mode: "no-cors",
-            });
+          submitButton.textContent = originalButtonText;
+          submitButton.disabled = false;
+          return;
+        }
 
-            // ধরে নেওয়া হলো fetch সফল হয়েছে
+        // পণ্যের নাম এবং মোট মূল্য গণনা করা (Google Sheet-এর জন্য)
+        const productNames = cart
+          .map((item) => `${item.name} (Qty: ${item.quantity || 1})`)
+          .join(", ");
 
-            localStorage.removeItem("cart");
-            window.location.href = "thankyou.html";
-          } catch (err) {
-            // NetworkError (CORS) এখানে ধরা পড়বে
-            alert(
-              "Order submission failed. Please ensure you are online and refresh the page. Details: " +
-                err.message
-            );
-            console.error("Fetch Error:", err);
-          } finally {
-            // লোডিং স্টেট রিসেট করা
-            submitButton.textContent = originalButtonText;
-            submitButton.disabled = false;
-          }
+        const totalPrice = cart.reduce(
+          (sum, item) => sum + item.price * (item.quantity || 1),
+          0
+        );
+
+        const totalPayableWithShipping =
+          totalPrice + SHIPPING_COST;
+
+        // ফর্ম ডেটা তৈরি করা
+        const formData = new FormData(e.target);
+
+        formData.append("products", productNames);
+        formData.append("subtotal", totalPrice);
+        formData.append("shipping", SHIPPING_COST);
+        formData.append("total", totalPayableWithShipping);
+        formData.append("dateTime", new Date().toLocaleString());
+
+        // Google Sheet এ পাঠানো
+        const response = await fetch(scriptURL, {
+          method: "POST",
+          body: formData,
+          mode: "no-cors",
         });
 
-      // পেজ লোড হওয়ার সাথে সাথে কার্ট সামারি দেখানোর জন্য কল করা হলো
-      document.addEventListener("DOMContentLoaded", displayCartSummary);
-    </script>
+        // ধরে নেওয়া হলো fetch সফল হয়েছে
+        localStorage.removeItem("cart");
+        window.location.href = "thankyou.html";
+      } catch (err) {
+        alert(
+          "Order submission failed. Please ensure you are online and refresh the page. Details: " +
+            err.message
+        );
+
+        console.error("Fetch Error:", err);
+      } finally {
+        // লোডিং স্টেট রিসেট করা
+        submitButton.textContent = originalButtonText;
+        submitButton.disabled = false;
+      }
+    });
+
+  // পেজ লোড হওয়ার সাথে সাথে কার্ট সামারি দেখানোর জন্য কল করা হলো
+  document.addEventListener("DOMContentLoaded", displayCartSummary);
+</script>
 
     <script src="products.js"></script>
     <script src="script.js"></script>
