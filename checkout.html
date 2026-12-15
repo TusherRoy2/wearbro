@@ -349,6 +349,15 @@
         // ফর্ম ডেটা তৈরি করা
         const formData = new FormData(e.target);
 
+        // Additional Note থাকলে Address-এর সাথে যুক্ত করে Google Sheet-এ পাঠানো
+        const noteField = e.target.querySelector('textarea[name="note"]');
+        const noteValue = noteField ? noteField.value.trim() : "";
+        if (noteValue) {
+          const currentAddress = formData.get("address");
+          formData.set("address", `${currentAddress} | Note: ${noteValue}`);
+        }
+        formData.append("note", noteValue);
+
         formData.append("products", productNames);
         formData.append("subtotal", totalPrice);
         formData.append("shipping", SHIPPING_COST);
