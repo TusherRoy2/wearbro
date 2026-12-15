@@ -72,6 +72,10 @@ function productList() {
             Add to Cart
           </button>
 
+          <button class="btn custom-btn" onclick="confirmOrder('Name: ${ele.name} / Product-Code: ${ele.product_code}', ${ele.price.discount_price})">
+            Confirm Order
+          </button>
+
           <button class="whatsapp-btn w-full bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800"
             data-title="${ele.name}" data-price="৳${ele.price.discount_price}" data-size="${ele.available_sizes}">
             WhatsApp-এ মেসেজ করুন
@@ -80,6 +84,13 @@ function productList() {
       </div>`;
     })
     .join("")}`;
+}
+
+function confirmOrder(name, price) {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  cart.push({ name, price });
+  localStorage.setItem("cart", JSON.stringify(cart));
+  window.location.href = "cart.html";
 }
 
 function checkDetails(e) {
