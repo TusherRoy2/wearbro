@@ -353,3 +353,4 @@ document.addEventListener("DOMContentLoaded", () => {
     footer.innerHTML = footer.innerHTML.replace(/\b2024\b/g, currentYear);
   }
 });
+```[cite: 18]
