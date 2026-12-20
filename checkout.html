@@ -181,7 +181,6 @@
 
       const SHIPPING_COST = 100;
 
-      // ✅ ফাংশন ১: কার্ট সামারি ডিসপ্লে করা
       function displayCartSummary() {
         const cart = JSON.parse(localStorage.getItem("cart")) || [];
         const productListContainer = document.getElementById(
@@ -202,6 +201,15 @@
             const itemTotal = item.price * (item.quantity || 1);
             subtotal += itemTotal;
 
+            const variantInfo =
+              item.color || item.size
+                ? `<div class="text-xs font-semibold" style="color:#025887;">${
+                    item.color ? `Color: ${item.color}` : ""
+                  }${item.color && item.size ? " | " : ""}${
+                    item.size ? `Size: ${item.size}` : ""
+                  }</div>`
+                : "";
+
             const itemHtml = `
               <div class="flex justify-between items-center py-3 border-b">
                 <div class="flex items-center gap-3">
@@ -211,7 +219,8 @@
                       : ""
                   }
                   <div>
-                    <div class="text-gray-700 font-medium">${item.name}</div>
+                    <div class="text-gray-700 font-medium text-sm">${item.name}</div>
+                    ${variantInfo}
                     <div class="text-sm text-gray-500">Qty: ${
                       item.quantity || 1
                     }</div>
@@ -259,7 +268,6 @@
         }
       }
 
-      // ✅ ফাংশন ২: অর্ডার সাবমিট করা
       document
         .getElementById("checkoutForm")
         .addEventListener("submit", async (e) => {
@@ -268,7 +276,6 @@
           const submitButton = e.target.querySelector('button[type="submit"]');
           const originalButtonText = submitButton.textContent;
 
-          // Bangladesh Phone Validation
           const phoneField =
             e.target.querySelector('input[name="phone"]') ||
             e.target.querySelector("#phone") ||
@@ -287,7 +294,6 @@
             }
           }
 
-          // Full Address Validation
           const addressField = e.target.querySelector('textarea[name="address"]');
 
           if (addressField) {
@@ -318,8 +324,23 @@
             }
 
             const productNames = cart
-              .map((item) => `${item.name} (Qty: ${item.quantity || 1})`)
+              .map((item) => {
+                const variant =
+                  item.color || item.size
+                    ? ` [Color: ${item.color || "-"}, Size: ${item.size || "-"}]`
+                    : "";
+                return `${item.name}${variant} (Qty: ${item.quantity || 1})`;
+              })
               .join(", ");
+
+            const variantNoteSummary = cart
+              .map((item, idx) =>
+                item.color || item.size
+                  ? `Item ${idx + 1}: ${item.color || "-"} / ${item.size || "-"}`
+                  : ""
+              )
+              .filter(Boolean)
+              .join("; ");
 
             const totalPrice = cart.reduce(
               (sum, item) => sum + item.price * (item.quantity || 1),
@@ -328,16 +349,22 @@
 
             const totalPayableWithShipping = totalPrice + SHIPPING_COST;
 
-            // ✅ সরাসরি address ফিল্ডের ভ্যালুর সাথে নোট যুক্ত করা হচ্ছে
             const noteField = e.target.querySelector('textarea[name="note"]');
             const noteValue = noteField ? noteField.value.trim() : "";
             const rawAddress = addressField ? addressField.value : "";
 
-            const finalAddress = noteValue
-              ? `${rawAddress} | Note: ${noteValue}`
+            // ✅ Address-এর সাথে Additional Note এবং Color/Size তথ্য যুক্ত করে Google Sheet-এ পাঠানো
+            const extraDetails = [
+              variantNoteSummary ? `Selection: ${variantNoteSummary}` : "",
+              noteValue ? `Note: ${noteValue}` : "",
+            ]
+              .filter(Boolean)
+              .join(" | ");
+
+            const finalAddress = extraDetails
+              ? `${rawAddress} | ${extraDetails}`
               : rawAddress;
 
-            // ম্যানুয়ালি FormData তৈরি করা যাতে কোনো ডুপ্লিকেট বা পুরোনো ভ্যালু না যায়
             const formData = new FormData();
             formData.append(
               "name",
@@ -345,7 +372,7 @@
             );
             formData.append("phone", phoneField ? phoneField.value : "");
             formData.append("address", finalAddress);
-            formData.append("note", noteValue);
+            formData.append("note", extraDetails);
             formData.append("payment_method", "COD");
             formData.append("products", productNames);
             formData.append("subtotal", totalPrice);
