@@ -31,6 +31,20 @@ function getProductVariants(ele) {
     .map((name) => ({ name, image: ele.image }));
 }
 
+function addToCart(name, price, image = "", color = "", size = "") {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  cart.push({ name, price, image, color, size, quantity: 1 });
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert(`${name} added to cart`);
+}
+
+function confirmOrder(name, price, image = "", color = "", size = "") {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  cart.push({ name, price, image, color, size, quantity: 1 });
+  localStorage.setItem("cart", JSON.stringify(cart));
+  window.location.href = "cart.html";
+}
+
 function initCardVariants() {
   document.querySelectorAll(".product-card").forEach((card) => {
     const id = card.dataset.id;
@@ -53,21 +67,28 @@ function initCardVariants() {
       if (imgEl && selectedVariant.image) {
         imgEl.src = selectedVariant.image;
       }
-      const label = `${ele.name} (${selectedVariant.name}${
-        selectedSize ? `, ${selectedSize}` : ""
+      const label = `${ele.name} (Color: ${selectedVariant.name}${
+        selectedSize ? `, Size: ${selectedSize}` : ""
       })`;
+
       if (addBtn) {
         addBtn.onclick = () =>
           addToCart(
             `Name: ${label} / Product-Code: ${ele.product_code}`,
-            ele.price.discount_price
+            ele.price.discount_price,
+            selectedVariant.image || ele.image,
+            selectedVariant.name,
+            selectedSize
           );
       }
       if (confirmBtn) {
         confirmBtn.onclick = () =>
           confirmOrder(
             `Name: ${label} / Product-Code: ${ele.product_code}`,
-            ele.price.discount_price
+            ele.price.discount_price,
+            selectedVariant.image || ele.image,
+            selectedVariant.name,
+            selectedSize
           );
       }
       if (waBtn) {
@@ -179,11 +200,11 @@ function productList() {
             Check Details
           </button>
 
-          <button class="btn custom-btn add-cart-btn" onclick="addToCart('Name: ${ele.name} / Product-Code: ${ele.product_code}', ${ele.price.discount_price})">
+          <button class="btn custom-btn add-cart-btn">
             Add to Cart
           </button>
 
-          <button class="btn custom-btn confirm-order-btn" onclick="confirmOrder('Name: ${ele.name} / Product-Code: ${ele.product_code}', ${ele.price.discount_price})">
+          <button class="btn custom-btn confirm-order-btn">
             Confirm Order
           </button>
 
@@ -204,13 +225,6 @@ function productList() {
   initCardVariants();
 }
 
-function confirmOrder(name, price) {
-  let cart = JSON.parse(localStorage.getItem("cart")) || [];
-  cart.push({ name, price });
-  localStorage.setItem("cart", JSON.stringify(cart));
-  window.location.href = "cart.html";
-}
-
 function checkDetails(e) {
   let box = e.parentElement.parentElement.previousElementSibling;
   box.style.display = "flex";
@@ -222,7 +236,6 @@ function checkDetails(e) {
   }
 }
 
-// যদি প্রোডাক্ট সেকশন থাকে তবে লোড করো
 productList();
 
 // ===============================
@@ -247,33 +260,23 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // ===============================
   // 🔝 Scroll to Top Button
-  // ===============================
   const scrollTopBtn = document.querySelector(".scrTop");
   if (scrollTopBtn) {
     window.addEventListener("scroll", () => {
-      if (window.scrollY > 200) {
-        scrollTopBtn.style.display = "block";
-      } else {
-        scrollTopBtn.style.display = "none";
-      }
+      scrollTopBtn.style.display = window.scrollY > 200 ? "block" : "none";
     });
 
     scrollTopBtn.addEventListener("click", (e) => {
       e.preventDefault();
       const scrollInterval = setInterval(() => {
         window.scrollBy(0, -50);
-        if (window.scrollY <= 0) {
-          clearInterval(scrollInterval);
-        }
+        if (window.scrollY <= 0) clearInterval(scrollInterval);
       }, 10);
     });
   }
 
-  // ===============================
   // 📰 Text Scroller Hover Pause
-  // ===============================
   const scroller = document.querySelector(".text-scroller p");
   if (scroller) {
     scroller.addEventListener("mouseenter", () => {
@@ -290,13 +293,10 @@ function filterProducts(query) {
   const productCards = document.querySelectorAll(".product-card");
   const noResultsMessage = document.getElementById("noResultsMessage");
   const normalizedQuery = query.toLowerCase().trim();
-
   let productsFound = false;
 
   productCards.forEach((card) => {
     const cardText = card.textContent.toLowerCase();
-    console.log(cardText);
-
     if (cardText.includes(normalizedQuery) || normalizedQuery === "") {
       card.style.display = "block";
       productsFound = true;
@@ -305,10 +305,9 @@ function filterProducts(query) {
     }
   });
 
-  if (!productsFound && normalizedQuery !== "") {
-    noResultsMessage.style.display = "block";
-  } else {
-    noResultsMessage.style.display = "none";
+  if (noResultsMessage) {
+    noResultsMessage.style.display =
+      !productsFound && normalizedQuery !== "" ? "block" : "none";
   }
 }
 
@@ -316,28 +315,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const searchInput = document.getElementById("productSearchInput");
   const searchButton = document.getElementById("productSearchButton");
 
-  if (searchButton) {
-    searchButton.addEventListener("click", () => {
-      filterProducts(searchInput.value);
-    });
+  if (searchButton && searchInput) {
+    searchButton.addEventListener("click", () => filterProducts(searchInput.value));
   }
-
   if (searchInput) {
-    searchInput.addEventListener("input", () => {
-      filterProducts(searchInput.value);
-    });
-
+    searchInput.addEventListener("input", () => filterProducts(searchInput.value));
     searchInput.addEventListener("keypress", (e) => {
-      if (e.key === "Enter") {
-        filterProducts(searchInput.value);
-      }
+      if (e.key === "Enter") filterProducts(searchInput.value);
     });
   }
 
   const urlParams = new URLSearchParams(window.location.search);
   const initialQuery = urlParams.get("search");
-
-  if (initialQuery) {
+  if (initialQuery && searchInput) {
     searchInput.value = initialQuery;
     filterProducts(initialQuery);
   } else {
@@ -358,7 +348,6 @@ document.addEventListener("DOMContentLoaded", () => {
       currentYear > startYear ? `${startYear}–${currentYear}` : `${currentYear}`;
   }
 
-  // Footer-এ সরাসরি "2025" লেখা থাকলে সেটি প্রতিস্থাপনের ফলব্যাক
   const footer = document.querySelector("footer p");
   if (!yearEl && footer) {
     footer.innerHTML = footer.innerHTML.replace(/\b2024\b/g, currentYear);
