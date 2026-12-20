@@ -344,3 +344,21 @@ document.addEventListener("DOMContentLoaded", () => {
     filterProducts("");
   }
 });
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const yearEl = document.getElementById("copy-year");
+  const startYear = 2025;
+  const currentYear = new Date().getFullYear();
+
+  if (yearEl) {
+    yearEl.textContent =
+      currentYear > startYear ? `${startYear}–${currentYear}` : `${currentYear}`;
+  }
+
+  // Footer-এ সরাসরি "2025" লেখা থাকলে সেটি প্রতিস্থাপনের ফলব্যাক
+  const footer = document.querySelector("footer p");
+  if (!yearEl && footer) {
+    footer.innerHTML = footer.innerHTML.replace(/\b2025\b/g, currentYear);
+  }
+});
