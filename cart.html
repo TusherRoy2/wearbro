@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WearBro | Home</title>
+    <title>WearBro | Cart</title>
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
     <link
       href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
@@ -22,20 +22,6 @@
   </head>
 
   <body class="bg-white text-gray-900">
-    <!-- <div class="pre_loader">
-      <img src="1479.gif" alt="Loading..." />
-      <br />
-      <h2 class="px-24">
-        ✨ WearBro-তে আপনাকে আন্তরিক স্বাগতম! 🌸 <br />
-        আমাদের সংগ্রহ থেকে আপনার পছন্দের যেকোনো প্রোডাক্ট সম্পর্কে বিস্তারিত
-        জানতে চাইলে, <br />
-        নিচের <code>“WhatsApp-এ মেসেজ করুন”</code> বাটনে ক্লিক করুন ✅ <br />
-
-        📦 প্রোডাক্টের তথ্য, সাইজ, ডেলিভারি বা অন্য যেকোনো প্রশ্নে আমরা সবসময়
-        পাশে আছি। আপনার সন্তুষ্টিই আমাদের প্রথম অগ্রাধিকার 💕
-      </h2>
-    </div> -->
-
     <div id="app">
       <!-- Header -->
       <header class="custom_bg text-white shadow">
@@ -82,12 +68,10 @@
         <p class="text-lg mb-6">
           👑Forget models — our customers ARE the blueprint.
         </p>
-
         <h2 class="text-6xl font-bold mb-4">
           Discover the Latest Fashion at WearBro
         </h2>
         <img src="BG_Banner(final).png" alt="" />
-
         <p class="text-lg mb-6">
           Stylish. Comfortable. Affordable. “WearBro – Wear like a Pro 🔥”
         </p>
@@ -95,13 +79,12 @@
 
       <section id="buttons">
         <a
-          href="#products"
+          href="#cartContainer"
           class="custom-btn custom_bg text-white px-6 py-2 rounded hover:bg-blue-800"
           >🛒 Cart
         </a>
-
         <div class="SBtn">
-          <a href="#products" class="ri-arrow-down-long-line"></a>
+          <a href="#cartContainer" class="ri-arrow-down-long-line"></a>
         </div>
       </section>
 
@@ -109,9 +92,7 @@
 
       <div class="cartContainer">
         <h2>Your Shopping Cart</h2>
-        <div class="cart-container" id="cartContainer">
-          <!-- Cart items will appear here -->
-        </div>
+        <div class="cart-container" id="cartContainer"></div>
 
         <div class="cartPur">
           <button class="btn" onclick="window.location.href='product.html'">
@@ -176,13 +157,30 @@
         cart.forEach((item, index) => {
           const div = document.createElement("div");
           div.classList.add("cart-item");
+          const variantText =
+            item.color || item.size
+              ? `<div style="font-size:13px;color:#025887;">${
+                  item.color ? `Color: ${item.color}` : ""
+                }${item.color && item.size ? " | " : ""}${
+                  item.size ? `Size: ${item.size}` : ""
+                }</div>`
+              : "";
+
           div.innerHTML = `
-      <div>
-        <h4>${item.name}</h4>
-        <span>৳${item.price}</span>
-      </div>
-      <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
-    `;
+            <div style="display:flex;align-items:center;gap:12px;">
+              ${
+                item.image
+                  ? `<img src="${item.image}" alt="${item.name}" style="width:55px;height:55px;border-radius:8px;object-fit:cover;">`
+                  : ""
+              }
+              <div>
+                <h4>${item.name}</h4>
+                ${variantText}
+                <span>৳${item.price}</span>
+              </div>
+            </div>
+            <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+          `;
           cartContainer.appendChild(div);
         });
 
@@ -190,9 +188,9 @@
         const totalDiv = document.createElement("div");
         totalDiv.classList.add("total-section");
         totalDiv.innerHTML = `
-    <p>Total: ৳${total}</p>
-    <a href="checkout.html" class="checkout-btn">Proceed to Checkout</a>
-  `;
+          <p>Total: ৳${total}</p>
+          <a href="checkout.html" class="checkout-btn">Proceed to Checkout</a>
+        `;
         cartContainer.appendChild(totalDiv);
       }
 
