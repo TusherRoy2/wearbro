@@ -187,6 +187,11 @@ function productList() {
             Confirm Order
           </button>
 
+          <button class="tryon-btn custom-btn w-full bg-purple-700 text-white rounded hover:bg-purple-800" 
+            onclick="openTryOnModal('${ele.name}', '${ele.image}', '${ele.product_code}', ${ele.price.discount_price})">
+            ✨ Try Now
+          </button>
+
           <button class="whatsapp-btn w-full bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800"
             data-title="${ele.name}" data-price="৳${ele.price.discount_price}" data-size="${ele.available_sizes}">
             WhatsApp-এ মেসেজ করুন
