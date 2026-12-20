@@ -345,7 +345,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-
+// ===============================
+// 🛍️ Year Upgradation
+// ===============================
 document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("copy-year");
   const startYear = 2025;
