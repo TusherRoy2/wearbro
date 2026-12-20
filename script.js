@@ -247,153 +247,22 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ===============================
-// ✨ AI Virtual Try-On API Integration (Fashn.ai)
+// ✨ Footer-এ সরাসরি "2025" লেখা থাকলে সেটি প্রতিস্থাপনের ফলব্যাক
 // ===============================
-const FASHN_API_KEY = "YOUR_FASHN_API_KEY"; // ⚠️ Apnar Fashn.ai API Key ekhane boshaben
-
-let currentTryOnProduct = null;
-let userUploadedFile = null;
-
-function openTryOnModal(name, image, code, price) {
-  currentTryOnProduct = { name, image, code, price };
-  const modal = document.getElementById("tryOnModal");
-  const productNameText = document.getElementById("tryOnProductName");
-  const addToCartBtn = document.getElementById("addToCartFromTryOn");
-
-  if (productNameText) productNameText.innerText = `Trying: ${name} (${code})`;
-  if (modal) modal.style.display = "flex";
-
-  const resultImg = document.getElementById("tryOnResultImg");
-  const canvas = document.getElementById("tryOnCanvas");
-  if (resultImg) resultImg.classList.add("hidden");
-  if (canvas) canvas.classList.remove("hidden");
-
-  renderInitialCanvasPreview(image);
-
-  if (addToCartBtn) {
-    addToCartBtn.onclick = () => {
-      addToCart(`Name: ${name} / Product-Code: ${code}`, price);
-      modal.style.display = "none";
-    };
-  }
-}
-
-function renderInitialCanvasPreview(productImgSrc) {
-  const canvas = document.getElementById("tryOnCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  canvas.width = 300;
-  canvas.height = 400;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const img = new Image();
-  img.src = productImgSrc;
-  img.onload = () => {
-    ctx.drawImage(img, 25, 50, 250, 300);
-  };
-}
-
-async function runAiTryOn() {
-  if (!userUploadedFile) {
-    alert("Please upload your photo first!");
-    return;
-  }
-
-  const loader = document.getElementById("aiLoader");
-  if (loader) loader.classList.remove("hidden");
-
-  try {
-    const userImgUrl = await uploadImageToTempHost(userUploadedFile);
-    const garmentImgUrl = window.location.origin + "/" + currentTryOnProduct.image;
-
-    const response = await fetch("https://api.fashn.ai/v1/run", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${FASHN_API_KEY}`
-      },
-      body: JSON.stringify({
-        model_image: userImgUrl,
-        garment_image: garmentImgUrl,
-        category: "tops"
-      })
-    });
-
-    const data = await response.json();
-
-    if (data && data.id) {
-      checkAiPredictionStatus(data.id);
-    } else {
-      throw new Error("Failed to initiate AI prediction");
-    }
-  } catch (error) {
-    console.error("AI TryOn Error:", error);
-    alert("AI Try-On failed. Please check API Key or try again later.");
-    if (loader) loader.classList.add("hidden");
-  }
-}
-
-async function checkAiPredictionStatus(predictionId) {
-  const loader = document.getElementById("aiLoader");
-  
-  const interval = setInterval(async () => {
-    try {
-      const res = await fetch(`https://api.fashn.ai/v1/status/${predictionId}`, {
-        headers: { "Authorization": `Bearer ${FASHN_API_KEY}` }
-      });
-      const result = await res.json();
-
-      if (result.status === "completed" && result.output && result.output[0]) {
-        clearInterval(interval);
-        if (loader) loader.classList.add("hidden");
-
-        const canvas = document.getElementById("tryOnCanvas");
-        const resultImg = document.getElementById("tryOnResultImg");
-        
-        if (canvas) canvas.classList.add("hidden");
-        if (resultImg) {
-          resultImg.src = result.output[0];
-          resultImg.classList.remove("hidden");
-        }
-      } else if (result.status === "failed") {
-        clearInterval(interval);
-        if (loader) loader.classList.add("hidden");
-        alert("AI processing failed. Try uploading another photo.");
-      }
-    } catch (err) {
-      clearInterval(interval);
-      if (loader) loader.classList.add("hidden");
-    }
-  }, 3000);
-}
-
-async function uploadImageToTempHost(file) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (e) => resolve(e.target.result);
-    reader.readAsDataURL(file);
-  });
-}
-
 document.addEventListener("DOMContentLoaded", () => {
-  const userPhotoInput = document.getElementById("userPhotoInput");
-  const generateBtn = document.getElementById("generateAiTryOnBtn");
-  const closeBtn = document.querySelector(".close-tryon");
-  const tryOnModal = document.getElementById("tryOnModal");
+  const yearEl = document.getElementById("copy-year");
+  const startYear = 2025;
+  const currentYear = new Date().getFullYear();
 
-  if (closeBtn && tryOnModal) {
-    closeBtn.onclick = () => {
-      tryOnModal.style.display = "none";
-    };
+  if (yearEl) {
+    yearEl.textContent =
+      currentYear > startYear ? `${startYear}–${currentYear}` : `${currentYear}`;
   }
 
-  if (userPhotoInput) {
-    userPhotoInput.addEventListener("change", (e) => {
-      userUploadedFile = e.target.files[0];
-    });
-  }
-
-  if (generateBtn) {
-    generateBtn.addEventListener("click", runAiTryOn);
+  // Footer-এ সরাসরি "2025" লেখা থাকলে সেটি প্রতিস্থাপনের ফলব্যাক
+  const footer = document.querySelector("footer p");
+  if (!yearEl && footer) {
+    footer.innerHTML = footer.innerHTML.replace(/\b2025\b/g, currentYear);
   }
 });
+
