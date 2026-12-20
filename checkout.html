@@ -353,11 +353,7 @@
             const noteValue = noteField ? noteField.value.trim() : "";
             const rawAddress = addressField ? addressField.value : "";
 
-            // ✅ Address-এর সাথে Additional Note এবং Color/Size তথ্য যুক্ত করে Google Sheet-এ পাঠানো
-            const extraDetails = [
-              variantNoteSummary ? `Selection: ${variantNoteSummary}` : "",
-              noteValue ? `Note: ${noteValue}` : "",
-            ]
+            
               .filter(Boolean)
               .join(" | ");
 
