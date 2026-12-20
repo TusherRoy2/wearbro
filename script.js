@@ -350,7 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ===============================
 document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("copy-year");
-  const startYear = 2025;
+  const startYear = 2024;
   const currentYear = new Date().getFullYear();
 
   if (yearEl) {
@@ -361,6 +361,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // Footer-এ সরাসরি "2025" লেখা থাকলে সেটি প্রতিস্থাপনের ফলব্যাক
   const footer = document.querySelector("footer p");
   if (!yearEl && footer) {
-    footer.innerHTML = footer.innerHTML.replace(/\b2025\b/g, currentYear);
+    footer.innerHTML = footer.innerHTML.replace(/\b2024\b/g, currentYear);
   }
 });
