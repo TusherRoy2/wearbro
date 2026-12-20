@@ -19,13 +19,136 @@
       p {
         color: #444;
       }
+      .quote-box {
+        max-width: 680px;
+        margin: 28px auto 0;
+        padding: 20px 24px;
+        border-left: 4px solid #025887;
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+        text-align: left;
+      }
+      .quote-badge {
+        display: inline-block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #025887;
+        margin-bottom: 8px;
+      }
+      .quote-text {
+        font-size: 1.05rem;
+        color: #1f2937;
+        font-style: italic;
+        margin-bottom: 8px;
+      }
+      .quote-meta {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin: 0;
+      }
     </style>
   </head>
   <body>
     <h1>🎉 অর্ডার সফলভাবে সম্পন্ন হয়েছে!</h1>
     <p>আপনার দেওয়া তথ্য সঠিক হলে, আমরা খুব শীঘ্রই আপনার সাথে যোগাযোগ করবো।</p>
+
+    <blockquote class="quote-box" aria-live="polite">
+      <div class="quote-badge" id="occasionBadge">✨ WearBro Note</div>
+      <p class="quote-text" id="dailyQuote">
+        “স্টাইল শুধু পোশাকে নয়, আত্মবিশ্বাসেও—WearBro-এর সাথে আপনার প্রতিটি দিন হোক আরও রঙিন।”
+      </p>
+      <p class="quote-meta" id="bdTimeMeta"></p>
+    </blockquote>
+
     <button class="btn" onclick="window.location.href='product.html'">
       আরও কেনাকাটা করুন
     </button>
+
+    <script>
+      (function renderBangladeshThankYouQuote() {
+        const now = new Date();
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Dhaka",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          hour12: false,
+        }).formatToParts(now);
+
+        const getPart = (type) => parts.find((p) => p.type === type)?.value;
+        const month = Number(getPart("month"));
+        const day = Number(getPart("day"));
+        const hour = Number(getPart("hour"));
+        const mmdd = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+        const specialDays = {
+          "12-16": {
+            badge: "🇧🇩 Victory Day Special",
+            quote:
+              "“মহান বিজয় দিবসের শুভেচ্ছা! স্বাধীনতার আলোয় রাঙানো এই দিনে আপনার অর্ডারের জন্য WearBro পরিবারের পক্ষ থেকে আন্তরিক ভালোবাসা।”",
+          },
+          "02-21": {
+            badge: "🌺 International Mother Language Day",
+            quote:
+              "“বাংলার মাটি ও ভাষার গৌরবে ভরা এই দিনে আপনার পছন্দের জন্য ধন্যবাদ—WearBro পাশে আছে সবসময়।”",
+          },
+          "03-26": {
+            badge: "🇧🇩 Independence Day Special",
+            quote:
+              "“স্বাধীনতা দিবসের শুভেচ্ছা! নতুন প্রত্যয় আর আস্থার সাথে আপনার অর্ডারটি দ্রুত পৌঁছে যাবে।”",
+          },
+          "04-14": {
+            badge: "🎉 Pohela Boishakh",
+            quote:
+              "“শুভ নববর্ষ! নতুন বছরের প্রথম আনন্দে আপনার স্টাইল হোক আরও প্রাণবন্ত—WearBro-এর সাথে থাকার জন্য ধন্যবাদ।”",
+          },
+        };
+
+        let periodLabel = "শুভ অপরাহ্ণ";
+        let periodQuote =
+          "“দিনের এই সুন্দর সময়ে আপনার আস্থার জন্য ধন্যবাদ—আপনার পার্সেলটি যত্নসহকারে প্রস্তুত হচ্ছে।”";
+
+        if (hour >= 5 && hour < 12) {
+          periodLabel = "শুভ সকাল";
+          periodQuote =
+            "“নতুন সকালের সতেজতায় আপনার অর্ডারের জন্য ধন্যবাদ; মানসম্মত ফিট আর আরামই WearBro-এর অঙ্গীকার।”";
+        } else if (hour >= 12 && hour < 16) {
+          periodLabel = "শুভ অপরাহ্ণ";
+          periodQuote =
+            "“ব্যস্ত দুপুরের মাঝেও WearBro-কে বেছে নেওয়ার জন্য অসংখ্য ধন্যবাদ—খুব শীঘ্রই আমাদের টিম যোগাযোগ করবে।”";
+        } else if (hour >= 16 && hour < 19) {
+          periodLabel = "শুভ সন্ধ্যা";
+          periodQuote =
+            "“সন্ধ্যার প্রশান্তিতে আপনার পছন্দের জন্য ধন্যবাদ; আপনার অর্ডারটি নিরাপদে ডেলিভারির পথে এগোচ্ছে।”";
+        } else {
+          periodLabel = "শুভ রাত্রি";
+          periodQuote =
+            "“দিনের শেষে WearBro-এর ওপর ভরসা রাখার জন্য ধন্যবাদ—আগামীকালই আমাদের টিম অর্ডার কনফার্মেশনে যুক্ত হবে।”";
+        }
+
+        const badgeEl = document.getElementById("occasionBadge");
+        const quoteEl = document.getElementById("dailyQuote");
+        const metaEl = document.getElementById("bdTimeMeta");
+
+        if (specialDays[mmdd]) {
+          badgeEl.textContent = specialDays[mmdd].badge;
+          quoteEl.textContent = specialDays[mmdd].quote;
+        } else {
+          badgeEl.textContent = `🕒 ${periodLabel} • WearBro`;
+          quoteEl.textContent = periodQuote;
+        }
+
+        const bdFormatted = new Intl.DateTimeFormat("bn-BD", {
+          timeZone: "Asia/Dhaka",
+          dateStyle: "full",
+          timeStyle: "short",
+        }).format(now);
+
+        metaEl.textContent = `বাংলাদেশ সময়: ${bdFormatted}`;
+      })();
+    </script>
   </body>
 </html>
